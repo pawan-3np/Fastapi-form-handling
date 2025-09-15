@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>FastAPI File Upload</title>
+    <style>
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            padding: 20px;
+            max-width: 700px;
+            margin: auto;
+            background: #f9f9f9;
+            color: #333;
+        }
+        form {
+            margin-bottom: 30px;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 0 8px rgba(0,0,0,0.1);
+        }
+        label {
+            font-weight: bold;
+            display: block;
+            margin-bottom: 8px;
+        }
+        select, input[type="file"] {
+            width: 100%;
+            padding: 8px;
+            margin-bottom: 15px;
+            box-sizing: border-box;
+            border-radius: 4px;
+            border: 1px solid #ccc;
+            font-size: 1rem;
+        }
+        button {
+            background-color: #007BFF;
+            border: none;
+            padding: 12px 20px;
+            color: white;
+            font-size: 1rem;
+            cursor: pointer;
+            border-radius: 5px;
+            transition: background-color 0.3s ease;
+        }
+        button:hover {
+            background-color: #0056b3;
+        }
+        h1 {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        h2 {
+            margin-top: 40px;
+            border-bottom: 2px solid #007BFF;
+            padding-bottom: 6px;
+            color: #007BFF;
+        }
+        ul {
+            list-style-type: none;
+            padding-left: 0;
+        }
+        ul li {
+            padding: 6px 0;
+        }
+        ul li a {
+            color: #007BFF;
+            text-decoration: none;
+        }
+        ul li a:hover {
+            text-decoration: underline;
+        }
+        .message {
+            margin-bottom: 20px;
+            padding: 10px;
+            border-radius: 5px;
+        }
+        .success {
+            background-color: #d4edda;
+            border: 1px solid #c3e6cb;
+            color: #155724;
+        }
+        .error {
+            background-color: #f8d7da;
+            border: 1px solid #f5c6cb;
+            color: #721c24;
+        }
+        .no-files {
+            color: #666;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+    <h1>Upload File</h1>
+
+    {% if success %}
+        <div class="message success">{{ success }}</div>
+    {% endif %}
+    {% if error %}
+        <div class="message error">{{ error }}</div>
+    {% endif %}
+
+    <form action="/upload/" enctype="multipart/form-data" method="post">
+        <label for="file_type">Select File Type:</label>
+        <select id="file_type" name="file_type" required>
+            <option value="image">Image</option>
+            <option value="video">Video</option>
+            <option value="doc">Document</option>
+            <option value="pdf">PDF</option>
+        </select>
+
+        <label for="file">Choose File:</label>
+        <input type="file" id="file" name="file" accept="image/*,video/*,.doc,.docx,.pdf" required>
+        <small>Allowed types: Images, Videos, DOC, PDF.</small><br><br>
+
+        <button type="submit">Upload</button>
+    </form>
+
+    {% if files %}
+        {% for type, file_list in files.items() %}
+            <h2>{{ type.capitalize() }} Files</h2>
+            {% if file_list %}
+                <ul>
+                    {% for filename in file_list %}
+                    <li>
+                        <a href="/uploads/{{ filename }}" target="_blank" rel="noopener">{{ filename }}</a>
+                    </li>
+                    {% endfor %}
+                </ul>
+            {% else %}
+                <p class="no-files">No {{ type }} files uploaded yet.</p>
+            {% endif %}
+        {% endfor %}
+    {% else %}
+        <p class="no-files">No files uploaded yet.</p>
+    {% endif %}
+</body>
+</html>
